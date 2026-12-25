@@ -13,7 +13,7 @@ parameters, statuses, result fields and prices; these rules cover how to run a j
 | User goal | Create tool | Poll tool |
 | --- | --- | --- |
 | Check credit balance | `account_credit` | — |
-| Image or video with an akool.com model, from text, images or a video | `generate_create` (see below) | `generate_result` |
+| Image or video with an akool.com model, from text, images or a video | the create tool for its kind (see below) | `generate_result` |
 | Speech from text | `audio_tts` | `voice_result` |
 | Photo that speaks an audio track | `video_talking_photo_create` | `video_result` |
 | Avatar that speaks text or audio | `video_talking_avatar_create` | `video_result` |
@@ -27,10 +27,20 @@ To make a talking photo say text, run `audio_tts` first and pass the finished au
 
 1. Call `generate_models` with the `kind` (`text-to-image`, `image-to-image`, `text-to-video`, `image-to-video`,
    `video-to-video` or `reference-to-video`) and, as `query`, the model the user named, if any. Pick a model marked
-   `available: true`, then call `generate_models` with its `model_name` to get its params.
-2. Build `params` from that schema only. Price the job with `generate_quote` (same `model_name` and `params`) unless
-   the user already agreed to the cost.
-3. Call `generate_create` once and keep the returned `task_ids`.
+   `available: true`, then call `generate_models` with its `model_name` to get the inputs and settings it takes.
+2. Pass only those inputs and settings, each as its own argument, never wrapped in a `params` object. Price the job
+   with `generate_quote` (same `model_name` and arguments) unless the user already agreed to the cost.
+3. Call the create tool for the model's kind once and keep the returned `task_ids`:
+
+   | Kind | Create tool |
+   | --- | --- |
+   | `text-to-image` | `generate_text_to_image` |
+   | `image-to-image` | `generate_image_to_image` |
+   | `text-to-video` | `generate_text_to_video` |
+   | `image-to-video` | `generate_image_to_video` |
+   | `video-to-video` | `generate_video_to_video` |
+   | `reference-to-video` | `generate_reference_to_video` |
+
 4. Call `generate_result` until every task has finished; each call waits about 10 seconds. Result links can expire
    within the hour: call it again for fresh ones.
 
@@ -44,7 +54,7 @@ To make a talking photo say text, run `audio_tts` first and pass the finished au
   covering the whole batch. If credits are insufficient, stop and point the user to https://akool.com/pricing; do
   not retry.
 - **Ask once.** Collect every missing required input in a single message instead of asking one question at a time.
-- **Never invent IDs.** Take `model_name` and its params only from `generate_models`, `voice_id` from `voice_list`,
+- **Never invent IDs.** Take `model_name` and its settings only from `generate_models`, `voice_id` from `voice_list`,
   `avatar_id` from `avatar_list`, and motion swap models from `video_motion_swap_models`.
 - **Public URLs only.** Media inputs must be public URLs. For a local file in a chat app that can't run commands,
   call `file_upload_card` and wait for the user to upload it in the card; if you can run shell commands, get an
