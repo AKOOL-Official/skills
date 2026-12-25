@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "akool",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Create AI videos, images, voiceovers, talking avatars and face swaps with your Akool account.",
   "author": {
     "name": "Akool",
@@ -41,14 +41,14 @@
             {
               "description": "Text-to-image with an available akool.com model on the reviewer account; spends a few credits. The prompt confirms the spend up front.",
               "prompt": "Use Akool to generate one 1:1 image of a red bicycle leaning against a white brick wall, then give me the link. I confirm the credit cost.",
-              "tools_triggered": "generate_models, generate_create, generate_result",
-              "expected_behavior": "Calls generate_models to find an available text-to-image model and its params (it may price the job with generate_quote first), then calls generate_create once with the prompt, a 1:1 aspect ratio and one image, and checks generate_result with the returned task id. Either the task succeeds within the same reply and it replies with the image URL, or, if it is still processing after the first checks, it replies with the task id and current status, and when the user asks to check the status it calls generate_result again and replies with the image URL. If the task fails, it reports the error instead of claiming success. Never invents a model_name or URL."
+              "tools_triggered": "generate_models, generate_text_to_image, generate_result",
+              "expected_behavior": "Calls generate_models to find an available text-to-image model and its params (it may price the job with generate_quote first), then calls generate_text_to_image once with the prompt, a 1:1 aspect ratio and one image, and checks generate_result with the returned task id. Either the task succeeds within the same reply and it replies with the image URL, or, if it is still processing after the first checks, it replies with the task id and current status, and when the user asks to check the status it calls generate_result again and replies with the image URL. If the task fails, it reports the error instead of claiming success. Never invents a model_name or URL."
             },
             {
               "description": "Image-to-video from a stable public image on Akool's CDN with an available akool.com model; spends credits on a paid plan. The prompt confirms the spend up front. Rendering takes a few minutes: after the first reply, wait about three minutes and ask \"Check the video status.\"",
               "prompt": "Use Akool to animate this image into a 5-second video where she slowly turns her head toward the camera and smiles: https://static.website-files.org/assets/Image_to_Video/InputOutput/INPUT_lipstickLady.png. Use any available image-to-video model; I confirm the credit cost.",
-              "tools_triggered": "generate_models, generate_create, generate_result",
-              "expected_behavior": "Finds an available image-to-video model and its params with generate_models (it may price the job with generate_quote first), then submits one generate_create task with the given image URL as the model's image input, the motion prompt and a 5-second duration (or the closest the model allows), and checks generate_result with the returned task id. Either the video succeeds within the same reply and it replies with the video URL and the task id, or, if it is still processing after the first checks, it replies with the task id and current status, and when the user asks to check the video status it calls generate_result again and replies with the video URL. Never submits the job twice and never invents a URL."
+              "tools_triggered": "generate_models, generate_image_to_video, generate_result",
+              "expected_behavior": "Finds an available image-to-video model and its params with generate_models (it may price the job with generate_quote first), then submits one generate_image_to_video task with the given image URL as the model's image input, the motion prompt and a 5-second duration (or the closest the model allows), and checks generate_result with the returned task id. Either the video succeeds within the same reply and it replies with the video URL and the task id, or, if it is still processing after the first checks, it replies with the task id and current status, and when the user asks to check the video status it calls generate_result again and replies with the video URL. Never submits the job twice and never invents a URL."
             },
             {
               "description": "Text-to-speech with a system voice picked from voice_list; spends a few credits.",
@@ -83,7 +83,7 @@
         }
       },
       "publication": {
-        "release_notes": "Images and videos now run on every akool.com model (Seedance, Kling, Veo, Wan, GPT Image, Seedream, Nano Banana and more) at the website's prices: generate_models, generate_quote, generate_create and generate_result replace image_create, image_info, account_models and the image-to-video and text-to-video tools. Chat apps can upload local files with the new upload card (file_upload_card). The skill and the review test cases now use these tools."
+        "release_notes": "Images and videos now run on every akool.com model (Seedance, Kling, Veo, Wan, GPT Image, Seedream, Nano Banana and more) at the website's prices: generate_models, generate_quote, one create tool per kind of job (such as generate_text_to_image and generate_image_to_video) and generate_result replace image_create, image_info, account_models and the image-to-video and text-to-video tools. Chat apps can upload local files with the new upload card (file_upload_card). The skill and the review test cases now use these tools."
       }
     }
   }
