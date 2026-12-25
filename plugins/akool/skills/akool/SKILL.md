@@ -26,8 +26,10 @@ To make a talking photo say text, run `audio_tts` first and pass the finished au
 ## Images and videos
 
 1. Call `generate_models` with the `kind` (`text-to-image`, `image-to-image`, `text-to-video`, `image-to-video`,
-   `video-to-video` or `reference-to-video`) and, as `query`, the model the user named, if any. Pick a model marked
-   `available: true`, then call `generate_models` with its `model_name` to get the inputs and settings it takes.
+   `video-to-video` or `reference-to-video`) and, as `query`, the model the user named, if any. If they named none,
+   take the model marked `default: true`; if none is marked, or it can't do the job, take the first that can. Never
+   take one marked `available: false`. Then call `generate_models` with its `model_name` to get the inputs and
+   settings it takes.
 2. Pass only those inputs and settings, each as its own argument, never wrapped in a `params` object. Price the job
    with `generate_quote` (same `model_name` and arguments) unless the user already agreed to the cost.
 3. Call the create tool for the model's kind once and keep the returned `task_ids`:
